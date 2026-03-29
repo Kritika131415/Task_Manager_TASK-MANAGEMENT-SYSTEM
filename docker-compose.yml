@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8
+    container_name: taskdb
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-@Kritisudesh13}
+      MYSQL_DATABASE: taskdatabase
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - tasknet
+
+  backend:
+    build: ./backend
+    container_name: taskmanagement-backend
+    ports:
+      - "8081:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/taskdatabase?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-@Kritisudesh13}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_SHOW_SQL: 'false'
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.MySQLDialect
+      APP_JWT_SECRET: ${JWT_SECRET:-mySuperSecretKeyForTaskManagementCapstone2026ChangeInProduction12345}
+      APP_JWT_EXPIRATION: 86400000
+      SPRING_MVC_CORS_ALLOWED_ORIGINS: http://localhost:5173,http://localhost:4173,http://localhost:8081,http://frontend:4173
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - tasknet
+
+  frontend:
+    build: ./frontend
+    container_name: taskmanagement-frontend
+    ports:
+      - "4173:4173"
+    environment:
+      VITE_API_URL: http://localhost:8081/api
+    depends_on:
+      - backend
+    networks:
+      - tasknet
+
+volumes:
+  mysql_data:
+    driver: local
+
+networks:
+  tasknet:
+    driver: bridge
