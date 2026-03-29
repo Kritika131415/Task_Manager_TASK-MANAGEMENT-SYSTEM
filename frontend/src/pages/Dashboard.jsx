@@ -88,9 +88,9 @@ export default function Dashboard() {
         <div className="dash-hero-inner">
           <div className="dash-top-row">
             <div>
-              <div className="dash-greeting">Good day, {userName}</div>
+              <div className="dash-greeting"> Have a Good day, {userName}</div>
               <h1 className="dash-title">Task Dashboard</h1>
-              <p className="dash-subtitle">Track and manage team's work</p>
+              <p className="dash-subtitle">Tracking and managing team's work</p>
             </div>
             <button
               className="btn btn-primary"
